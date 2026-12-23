@@ -52,25 +52,40 @@ export function clearStoredSettings() {
   }
 }
 
-export function loadTheme() {
+/** "light" and "dark" are explicit choices; anything else follows the operating system. */
+export function normalizeThemeMode(value) {
+  return value === "light" || value === "dark" ? value : "system";
+}
+
+export function resolveTheme(mode, systemDark) {
+  if (mode === "system") return systemDark ? "dark" : "light";
+  return mode;
+}
+
+export function loadThemeMode() {
   const store = storage();
-  if (!store) return "light";
+  if (!store) return "system";
   try {
-    return store.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+    return normalizeThemeMode(store.getItem(THEME_KEY));
   } catch {
-    return "light";
+    return "system";
   }
 }
 
-export function saveTheme(theme) {
+export function saveThemeMode(mode) {
   const store = storage();
   if (!store) return false;
   try {
-    store.setItem(THEME_KEY, theme === "dark" ? "dark" : "light");
+    store.setItem(THEME_KEY, normalizeThemeMode(mode));
     return true;
   } catch {
     return false;
   }
+}
+
+/** Media query for the operating system theme; null where the browser has no support. */
+export function systemDarkQuery() {
+  return globalThis.matchMedia?.("(prefers-color-scheme: dark)") ?? null;
 }
 
 export function hasToken(settings) {

@@ -7,6 +7,21 @@ function draftValues(state) {
   return state.ui.settingsDraft || state.settings;
 }
 
+const THEME_CHOICES = [
+  { mode: "system", icon: "monitor", label: "Hệ thống" },
+  { mode: "light", icon: "sun", label: "Sáng" },
+  { mode: "dark", icon: "moon", label: "Tối" },
+];
+
+function themeLabel(mode) {
+  return THEME_CHOICES.find((choice) => choice.mode === mode)?.label ?? "";
+}
+
+function themeChoiceHTML({ mode, icon, label }, selected) {
+  const on = mode === selected;
+  return `<button type="button" class="seg-btn ${on ? "on" : ""}" data-theme-choice="${mode}" aria-pressed="${on}">${svg(icon, 14)} ${label}</button>`;
+}
+
 export function settingsPageHTML(state) {
   const values = draftValues(state);
   const token = String(values?.token ?? "");
@@ -14,7 +29,6 @@ export function settingsPageHTML(state) {
   const showToken = Boolean(state.ui.showToken);
   const tokenSaved = hasToken(state.settings);
   const appCount = state.catalogLoaded ? String(state.catalog.length) : "—";
-  const theme = state.theme === "dark" ? "Tối" : "Sáng";
 
   return `
   <header class="mast">
@@ -32,7 +46,7 @@ export function settingsPageHTML(state) {
         <div class="mstat"><b id="setStatToken">${tokenSaved ? "Đã lưu" : "Chưa có"}</b><span>token trong trình duyệt</span></div>
         <div class="mstat"><b data-health-stat>${healthShort(state)}</b><span>trạng thái máy chủ</span></div>
         <div class="mstat"><b id="setStatApps">${appCount}</b><span>ứng dụng đọc được</span></div>
-        <div class="mstat"><b id="setStatTheme">${theme}</b><span>giao diện</span></div>
+        <div class="mstat"><b id="setStatTheme">${themeLabel(state.themeMode)}</b><span>giao diện</span></div>
       </div>
     </div>
   </header>
@@ -62,8 +76,7 @@ export function settingsPageHTML(state) {
           <div class="field">
             <label>Giao diện</label>
             <div class="theme-seg" role="group" aria-label="Giao diện">
-              <button type="button" class="seg-btn ${state.theme === "dark" ? "" : "on"}" data-theme-choice="light">${svg("sun", 14)} Sáng</button>
-              <button type="button" class="seg-btn ${state.theme === "dark" ? "on" : ""}" data-theme-choice="dark">${svg("moon", 14)} Tối</button>
+              ${THEME_CHOICES.map((choice) => themeChoiceHTML(choice, state.themeMode)).join("")}
             </div>
           </div>
           <div id="settingsStatus" class="conn-status" role="status" aria-live="polite"></div>
@@ -102,7 +115,7 @@ export function renderSettingsStats(state) {
   const apps = document.getElementById("setStatApps");
   if (apps) apps.textContent = state.catalogLoaded ? String(state.catalog.length) : "—";
   const theme = document.getElementById("setStatTheme");
-  if (theme) theme.textContent = state.theme === "dark" ? "Tối" : "Sáng";
+  if (theme) theme.textContent = themeLabel(state.themeMode);
   document.querySelectorAll("[data-health-stat]").forEach((element) => {
     element.textContent = healthShort(state);
   });

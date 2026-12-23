@@ -7,10 +7,13 @@ import {
   clearStoredSettings,
   hasToken,
   loadSettings,
-  loadTheme,
   normalizeBaseUrl,
   saveSettings,
-  saveTheme,
+  loadThemeMode,
+  normalizeThemeMode,
+  resolveTheme,
+  saveThemeMode,
+  systemDarkQuery,
 } from "./settings.js";
 import { ID_PATTERN, errorMessage, esc, isoFromDateInput } from "./format.js";
 import { svg } from "./icons.js";
@@ -120,12 +123,22 @@ function handleAuthError(error) {
 
 /* ------------------------------------------------------------------ theme */
 
-export function setTheme(theme) {
-  state.theme = theme === "dark" ? "dark" : "light";
-  saveTheme(state.theme);
+function applyTheme() {
+  state.theme = resolveTheme(state.themeMode, Boolean(systemDarkQuery()?.matches));
   document.documentElement.dataset.theme = state.theme;
   updateThemeControls(state);
   renderSettingsStats(state);
+}
+
+export function setThemeMode(mode) {
+  state.themeMode = normalizeThemeMode(mode);
+  saveThemeMode(state.themeMode);
+  applyTheme();
+}
+
+/** The operating system switched theme; explicit light/dark choices are left alone. */
+export function handleSystemThemeChange() {
+  if (state.themeMode === "system") applyTheme();
 }
 
 /* ---------------------------------------------------------------- settings */
@@ -685,7 +698,7 @@ export function handleClick(event) {
   if (!element) return;
 
   if (element.dataset.themeChoice) {
-    setTheme(element.dataset.themeChoice);
+    setThemeMode(element.dataset.themeChoice);
     return;
   }
   if (element.dataset.soon) {
@@ -711,7 +724,7 @@ export function handleClick(event) {
     return;
   }
   if (act === "toggleTheme") {
-    setTheme(state.theme === "dark" ? "light" : "dark");
+    setThemeMode(state.theme === "dark" ? "light" : "dark");
     return;
   }
   if (act === "retryLoad") {
@@ -1023,10 +1036,8 @@ export function handleDrop(event) {
 
 export function handleStorage(event) {
   if (event.key === THEME_KEY || event.key === null) {
-    state.theme = loadTheme();
-    document.documentElement.dataset.theme = state.theme;
-    updateThemeControls(state);
-    renderSettingsStats(state);
+    state.themeMode = loadThemeMode();
+    applyTheme();
     renderToast();
   }
   if (event.key === SETTINGS_KEY || event.key === null) {

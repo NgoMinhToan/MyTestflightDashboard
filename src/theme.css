@@ -123,8 +123,6 @@ html[data-theme="dark"] .dnav .dib {
 }
 html[data-theme="dark"] .dback:hover,
 html[data-theme="dark"] .dnav .dib:hover { background: rgba(255, 255, 255, .26); }
-html[data-theme="dark"] .dident .icon-tile { background: rgba(255, 255, 255, .14); }
-html[data-theme="dark"] .dident .icon-tile .letter { color: var(--cream); }
 html[data-theme="dark"] .dhero .tag.hot { background: var(--coral-deep); color: #fff; }
 
 /* Navy fills disappear on a navy panel; use cream for the inverse meters. */
@@ -136,3 +134,9 @@ html[data-theme="dark"] .meter.u { background: var(--track); }
 html[data-theme="dark"] .abi.draft,
 html[data-theme="dark"] .abi.more,
 html[data-theme="dark"] .abi.armeabi { background: var(--tint); color: var(--mute); }
+
+/* Deep coral is too dim for small text on the dark surface. */
+html[data-theme="dark"] .appcard .open,
+html[data-theme="dark"] .appcard.empty .plus,
+html[data-theme="dark"] .backm,
+html[data-theme="dark"] .dhead .kick { color: var(--danger); }
