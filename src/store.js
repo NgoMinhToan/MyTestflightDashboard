@@ -1,5 +1,5 @@
 import { ApiClient } from "./api.js";
-import { loadSettings, loadTheme } from "./settings.js";
+import { loadSettings, loadThemeMode, resolveTheme, systemDarkQuery } from "./settings.js";
 
 export function makeApi(settings) {
   return new ApiClient({
@@ -8,9 +8,14 @@ export function makeApi(settings) {
   });
 }
 
+const themeMode = loadThemeMode();
+
 export const state = {
   settings: loadSettings(),
-  theme: loadTheme(),
+  /** What the user picked: "system", "light" or "dark". */
+  themeMode,
+  /** What is on screen: "light" or "dark". */
+  theme: resolveTheme(themeMode, Boolean(systemDarkQuery()?.matches)),
   api: null,
   catalog: [],
   catalogLoaded: false,

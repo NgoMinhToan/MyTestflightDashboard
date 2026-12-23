@@ -13,10 +13,14 @@
   <script>
     // Apply the saved theme before the first paint.
     try {
-      if (localStorage.getItem('mytestflight.dashboard.theme.v1') === 'dark') {
+      var mode = null;
+      try {
+        mode = localStorage.getItem('mytestflight.dashboard.theme.v1');
+      } catch (e) { /* storage can be unavailable */ }
+      if (mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.dataset.theme = 'dark';
       }
-    } catch (e) { /* storage can be unavailable */ }
+    } catch (e) { /* no matchMedia: keep light */ }
   </script>
 </head>
 <body>

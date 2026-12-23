@@ -70,20 +70,15 @@ export function updateRail(state) {
   document.querySelectorAll(".rail [data-nav]").forEach((button) => {
     button.classList.toggle("on", button.dataset.nav === activeNav);
   });
-  const themeButton = document.querySelector(".rail .theme-btn");
-  if (themeButton) {
-    const dark = state.theme === "dark";
-    themeButton.innerHTML = svg(dark ? "sun" : "moon", 20);
-    themeButton.title = dark ? "Chuyển sang sáng" : "Chuyển sang tối";
-    themeButton.setAttribute("aria-label", themeButton.title);
-    themeButton.setAttribute("aria-pressed", dark ? "true" : "false");
-  }
+  updateThemeControls(state);
 }
 
 export function updateThemeControls(state) {
   const dark = state.theme === "dark";
   document.querySelectorAll("[data-theme-choice]").forEach((button) => {
-    button.classList.toggle("on", button.dataset.themeChoice === (dark ? "dark" : "light"));
+    const on = button.dataset.themeChoice === state.themeMode;
+    button.classList.toggle("on", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
   });
   const themeButton = document.querySelector(".rail .theme-btn");
   if (themeButton) {

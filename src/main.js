@@ -16,8 +16,10 @@ import {
   handleKeydown,
   handleStorage,
   handleSubmit,
+  handleSystemThemeChange,
   handleUnhandled,
 } from "./actions.js";
+import { systemDarkQuery } from "./settings.js";
 
 function boot() {
   const root = document.getElementById("root");
@@ -37,6 +39,7 @@ function boot() {
 
   window.addEventListener("hashchange", handleHashChange);
   window.addEventListener("storage", handleStorage);
+  systemDarkQuery()?.addEventListener("change", handleSystemThemeChange);
   window.addEventListener("unhandledrejection", (event) => handleUnhandled(event.reason));
   window.addEventListener("beforeunload", (event) => {
     if (state.modal?.type === "upload" && state.modal.upload.running) {

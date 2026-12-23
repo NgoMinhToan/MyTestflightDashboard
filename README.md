@@ -122,7 +122,7 @@ Màn **Cài đặt** lưu trong `localStorage` của trình duyệt:
 | Khóa | Nội dung |
 |---|---|
 | `mytestflight.dashboard.settings.v1` | `{ baseUrl, token }` |
-| `mytestflight.dashboard.theme.v1` | `"light"` hoặc `"dark"` |
+| `mytestflight.dashboard.theme.v1` | `"system"` (mặc định, theo hệ điều hành), `"light"` hoặc `"dark"` |
 
 - **Base URL** là origin của MyTestflightServer, không gồm `/api/v1`; có thể kèm tiền tố triển khai.
 - **Management token** là `management_key` trong `data/config.json` của máy chủ, gửi qua header
